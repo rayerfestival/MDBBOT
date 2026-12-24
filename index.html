@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Vincular Spotify</title>
+<style>
+:root{color-scheme:light dark;--fondo:#eef3f0;--texto:#10251a;--boton:#146c3c;--sobre:#fff}
+@media (prefers-color-scheme:dark){:root{--fondo:#10251a;--texto:#e8f5ec;--boton:#3ddc7f;--sobre:#08170f}}
+body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:var(--fondo);color:var(--texto);font:17px/1.5 system-ui,sans-serif}
+main{max-width:30rem}
+h1{font-size:2rem;line-height:1.15;margin:0 0 .5rem}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:var(--boton);color:var(--sobre);font:700 1.1rem system-ui,sans-serif;cursor:pointer}
+textarea{box-sizing:border-box;width:100%;height:6rem;margin-top:12px;font-size:.8rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Abre esta página desde /jam</h1>
+<p id="texto">Usa el comando en Discord y pulsa «Autorizar en Spotify».</p>
+<div id="copia" hidden>
+<button id="copiar" type="button">Copiar dirección</button>
+<textarea id="direccion" readonly aria-label="Dirección para pegar en Discord"></textarea>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const datos = new URLSearchParams(location.search);
+const error = datos.get("error");
+if (error) {
+  $("titulo").textContent = "Spotify no ha autorizado";
+  $("texto").textContent = error === "access_denied"
+    ? "No se dio el permiso. Vuelve a Discord, repite /jam y acepta."
+    : "Error de Spotify: " + error + ". Vuelve a Discord y repite /jam más tarde.";
+} else if (datos.get("code")) {
+  $("titulo").textContent = "Falta un paso";
+  $("texto").textContent = "Copia la dirección, vuelve a Discord, pulsa «Pegar dirección» y pégala. No la compartas con nadie.";
+  $("direccion").value = location.href;
+  $("copia").hidden = false;
+  $("copiar").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $("copiar").textContent = "Copiada";
+    } catch {
+      $("direccion").select();
+      $("copiar").textContent = "Mantén pulsado el texto y cópialo";
+    }
+  };
+}
+</script>
+</body>
+</html>
